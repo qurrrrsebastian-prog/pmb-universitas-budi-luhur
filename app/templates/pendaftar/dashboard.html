@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - PMB UBL{% endblock %}
+{% block main_class %}col-12 col-lg-10 mx-auto px-3 py-4{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h3 class="text-navy fw-bold mb-0">Halo, {{ p.nama_lengkap or 'Calon Mahasiswa' }} 👋</h3>
+    <p class="text-muted mb-0">No. Pendaftaran: <span class="badge bg-navy">{{ p.no_pendaftaran }}</span></p>
+  </div>
+  <span class="badge bg-gold text-dark badge-status">{{ p.status_label() }}</span>
+</div>
+
+<!-- Progress bar -->
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="d-flex justify-content-between mb-1">
+      <span class="fw-bold text-navy">Progres Pendaftaran</span>
+      <span class="fw-bold text-navy">{{ p.progress_persen() }}%</span>
+    </div>
+    <div class="progress" style="height: 14px;">
+      <div class="progress-bar bg-navy progress-bar-striped progress-bar-animated"
+           role="progressbar" style="width: {{ p.progress_persen() }}%"></div>
+    </div>
+    <a href="{{ url_for('pendaftar.status') }}" class="small mt-2 d-inline-block">Lihat detail timeline status &rarr;</a>
+  </div>
+</div>
+
+{% if p.catatan_admin %}
+<div class="alert alert-warning"><i class="bi bi-exclamation-triangle"></i>
+  <strong>Catatan Admin:</strong> {{ p.catatan_admin }} — silakan perbaiki.
+</div>
+{% endif %}
+
+<!-- Kartu aksi sesuai tahapan -->
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-person-vcard fs-1 text-navy"></i>
+        <h6 class="mt-2 fw-bold">1. Biodata</h6>
+        <p class="small text-muted">{{ 'Sudah final' if p.biodata_final else 'Lengkapi data diri' }}</p>
+        <a href="{{ url_for('pendaftar.biodata') }}" class="btn btn-sm btn-outline-navy">
+          {{ 'Lihat' if p.biodata_final else 'Isi Biodata' }}
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-file-earmark-arrow-up fs-1 text-navy"></i>
+        <h6 class="mt-2 fw-bold">2. Dokumen</h6>
+        <p class="small text-muted">{{ p.dokumen|length }} dokumen terupload</p>
+        <a href="{{ url_for('pendaftar.upload_dokumen') }}" class="btn btn-sm btn-outline-navy {{ 'disabled' if not p.biodata_final }}">Upload</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-cash-coin fs-1 text-navy"></i>
+        <h6 class="mt-2 fw-bold">3. Pembayaran</h6>
+        <p class="small text-muted">Biaya pendaftaran</p>
+        <a href="{{ url_for('pendaftar.pembayaran') }}" class="btn btn-sm btn-outline-navy">Bayar</a>
+      </div>
+    </div>
+  </div>
+
+  {% if p.lulus is not none %}
+  <div class="col-md-4">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <i class="bi bi-megaphone fs-1 {{ 'text-success' if p.lulus else 'text-danger' }}"></i>
+        <h6 class="mt-2 fw-bold">Pengumuman</h6>
+        <p class="small text-muted">{{ 'LULUS 🎉' if p.lulus else 'Belum lolos' }}</p>
+        <a href="{{ url_for('pendaftar.pengumuman') }}" class="btn btn-sm btn-outline-navy">Lihat</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if p.lulus and p.status in ['DAFTAR_ULANG', 'KONFIRMASI_UKT'] %}
+  <div class="col-md-4">
+    <div class="card h-100 border border-warning">
+      <div class="card-body text-center">
+        <i class="bi bi-check2-square fs-1 text-warning"></i>
+        <h6 class="mt-2 fw-bold">Daftar Ulang</h6>
+        <p class="small text-muted">Konfirmasi & bayar UKT</p>
+        <a href="{{ url_for('pendaftar.daftar_ulang') }}" class="btn btn-sm btn-gold">Daftar Ulang</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  {% if p.nim %}
+  <div class="col-md-4">
+    <div class="card h-100 border border-success">
+      <div class="card-body text-center">
+        <i class="bi bi-person-badge fs-1 text-success"></i>
+        <h6 class="mt-2 fw-bold">KTM Anda</h6>
+        <p class="small text-muted">NIM: <strong>{{ p.nim }}</strong></p>
+        <a href="{{ url_for('pendaftar.cetak_ktm') }}" class="btn btn-sm btn-navy">Lihat KTM</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

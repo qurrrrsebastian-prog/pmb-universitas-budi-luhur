@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Data Pendaftar - PMB UBL{% endblock %}
+{% block sidebar %}{% set active='pendaftar' %}{% include "partials/sidebar_admin.html" %}{% endblock %}
+{% block main_class %}col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-people"></i> Data Pendaftar</h3>
+
+<form method="GET" class="row g-2 mb-3">
+  <div class="col-md-4"><input name="q" value="{{ q }}" class="form-control" placeholder="Cari nama / no pendaftaran..."></div>
+  <div class="col-md-3">
+    <select name="status" class="form-select">
+      <option value="">-- Semua Status --</option>
+      {% for k, v in status_label.items() %}
+      <option value="{{ k }}" {{ 'selected' if f_status==k }}>{{ v }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-3">
+    <select name="prodi" class="form-select">
+      <option value="">-- Semua Prodi --</option>
+      {% for pr in prodi_list %}
+      <option value="{{ pr.id }}" {{ 'selected' if f_prodi==pr.id|string }}>{{ pr.nama }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2 d-grid"><button class="btn btn-navy"><i class="bi bi-search"></i> Filter</button></div>
+</form>
+
+<div class="card">
+  <div class="card-body table-responsive">
+    <table class="table table-hover align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>No. Daftar</th>
+          <th><a href="?sort=nama" class="text-navy text-decoration-none">Nama</a></th>
+          <th>Prodi 1</th>
+          <th>Status</th>
+          <th><a href="?sort=nilai" class="text-navy text-decoration-none">Nilai</a></th>
+          <th>NIM</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in pagination.items %}
+        <tr>
+          <td><small>{{ p.no_pendaftaran }}</small></td>
+          <td>{{ p.nama_lengkap or '-' }}</td>
+          <td><small>{{ p.prodi_1.nama if p.prodi_1 else '-' }}</small></td>
+          <td><span class="badge bg-secondary">{{ p.status_label() }}</span></td>
+          <td>{{ p.nilai_total or '-' }}</td>
+          <td><small>{{ p.nim or '-' }}</small></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">Tidak ada data pendaftar.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav class="mt-3"><ul class="pagination justify-content-center">
+  {% for pnum in pagination.iter_pages() %}
+    {% if pnum %}
+      <li class="page-item {{ 'active' if pnum==pagination.page }}">
+        <a class="page-link" href="?page={{ pnum }}&q={{ q }}&status={{ f_status }}&prodi={{ f_prodi }}&sort={{ sort }}">{{ pnum }}</a>
+      </li>
+    {% else %}<li class="page-item disabled"><span class="page-link">…</span></li>{% endif %}
+  {% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

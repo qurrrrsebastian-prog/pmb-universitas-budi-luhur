@@ -1,0 +1,38 @@
+<nav class="navbar navbar-expand-lg navbar-dark ubl-navbar sticky-top">
+  <div class="container-fluid">
+    <a class="navbar-brand d-flex align-items-center" href="{{ url_for('auth.index') }}">
+      <img src="{{ url_for('static', filename='logo-budi-luhur.png') }}" alt="Logo UBL" height="40" class="me-2">
+      <span class="fw-bold">PMB <span class="text-gold">Budi Luhur</span></span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
+        {% if session.get('user_id') %}
+          {% if session.get('role') in ['admin', 'super_admin'] %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard Admin</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.data_pendaftar') }}"><i class="bi bi-people"></i> Data Pendaftar</a></li>
+          {% else %}
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('pendaftar.dashboard') }}"><i class="bi bi-house"></i> Dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('pendaftar.status') }}"><i class="bi bi-clock-history"></i> Status</a></li>
+            <li class="nav-item"><a class="nav-link" href="{{ url_for('pendaftar.pengumuman') }}"><i class="bi bi-megaphone"></i> Pengumuman</a></li>
+          {% endif %}
+          <li class="nav-item ms-lg-3">
+            <span class="navbar-text text-light me-2 small d-none d-lg-inline">
+              <i class="bi bi-person-circle"></i> {{ session.get('email') }}
+            </span>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-sm btn-gold" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right"></i> Logout</a>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('auth.login') }}">Login</a></li>
+          <li class="nav-item"><a class="btn btn-sm btn-gold ms-2" href="{{ url_for('auth.register') }}">Daftar Sekarang</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>

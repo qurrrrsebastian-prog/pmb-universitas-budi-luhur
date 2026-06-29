@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Admin - PMB UBL{% endblock %}
+{% block sidebar %}{% set active='dashboard' %}{% include "partials/sidebar_admin.html" %}{% endblock %}
+{% block main_class %}col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="text-navy fw-bold mb-0"><i class="bi bi-speedometer2"></i> Dashboard Admin</h3>
+  <button class="btn btn-sm btn-outline-navy d-md-none" id="sidebarToggle"><i class="bi bi-list"></i> Menu</button>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="card stat-card"><div class="card-body">
+      <div class="d-flex justify-content-between"><div><div class="stat-number">{{ total_pendaftar }}</div><small class="text-muted">Total Pendaftar</small></div><i class="bi bi-people stat-icon"></i></div>
+    </div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card stat-card"><div class="card-body">
+      <div class="d-flex justify-content-between"><div><div class="stat-number">{{ hari_ini }}</div><small class="text-muted">Pendaftar Hari Ini</small></div><i class="bi bi-calendar-day stat-icon"></i></div>
+    </div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card stat-card"><div class="card-body">
+      <div class="d-flex justify-content-between"><div><div class="stat-number">{{ total_lunas }}</div><small class="text-muted">Pembayaran Lunas</small></div><i class="bi bi-cash-coin stat-icon"></i></div>
+    </div></div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="card stat-card"><div class="card-body">
+      <div class="d-flex justify-content-between"><div><div class="stat-number">{{ total_menunggu }}</div><small class="text-muted">Menunggu Verifikasi</small></div><i class="bi bi-hourglass-split stat-icon"></i></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header ubl-card-header">Pendaftar per Gelombang</div>
+      <div class="card-body"><canvas id="chartGelombang" height="140"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header ubl-card-header">Mahasiswa Lulus per Prodi ({{ total_lulus }})</div>
+      <div class="card-body"><canvas id="chartProdi" height="140"></canvas></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Bar chart: pendaftar per gelombang
+new Chart(document.getElementById('chartGelombang'), {
+  type: 'bar',
+  data: {
+    labels: {{ gelombang_data|map(attribute='nama')|list|tojson }},
+    datasets: [{ label: 'Jumlah Pendaftar',
+      data: {{ gelombang_data|map(attribute='jumlah')|list|tojson }},
+      backgroundColor: '#003366' }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+
+// Pie chart: lulus per prodi
+const prodiLabels = {{ prodi_data|map(attribute='nama')|list|tojson }};
+new Chart(document.getElementById('chartProdi'), {
+  type: 'pie',
+  data: {
+    labels: prodiLabels.length ? prodiLabels : ['Belum ada data'],
+    datasets: [{ data: {{ prodi_data|map(attribute='jumlah')|list|tojson }}.length ? {{ prodi_data|map(attribute='jumlah')|list|tojson }} : [1],
+      backgroundColor: ['#003366','#FFD700','#0d6efd','#198754','#dc3545','#6f42c1','#fd7e14','#20c997','#6610f2','#d63384'] }]
+  },
+  options: { responsive: true }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Daftar Ulang - PMB UBL{% endblock %}
+{% block main_class %}col-12 col-lg-8 mx-auto px-3 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-check2-square"></i> Daftar Ulang & Pembayaran UKT</h3>
+
+<div class="alert alert-success">
+  Selamat! Anda diterima di <strong>{{ p.prodi_diterima.nama }}</strong>.
+  Silakan konfirmasi daftar ulang dalam <strong>7 hari</strong> dan lakukan pembayaran UKT.
+</div>
+
+<div class="card mb-3">
+  <div class="card-header ubl-card-header">Rincian Biaya UKT</div>
+  <div class="card-body">
+    <table class="table mb-0">
+      <tr><td>Program Studi</td><td><strong>{{ p.prodi_diterima.nama }}</strong></td></tr>
+      <tr><td>Fakultas</td><td>{{ p.prodi_diterima.fakultas }}</td></tr>
+      <tr><td>Biaya UKT</td><td><strong>Rp {{ "{:,.0f}".format(nominal_ukt).replace(',', '.') }}</strong></td></tr>
+    </table>
+  </div>
+</div>
+
+{% if ukt and ukt.status == 'Lunas' %}
+  <div class="alert alert-success"><i class="bi bi-check-circle"></i> Pembayaran UKT sudah LUNAS. Menunggu penerbitan NIM.</div>
+{% elif ukt and ukt.status == 'Menunggu' %}
+  <div class="alert alert-warning"><i class="bi bi-hourglass-split"></i> Bukti UKT sedang diverifikasi admin.</div>
+{% else %}
+<div class="card">
+  <div class="card-header ubl-card-header">Konfirmasi & Upload Bukti UKT</div>
+  <div class="card-body">
+    <p class="small">Transfer UKT ke rekening kampus (BCA 1234-5678-90 a/n Universitas Budi Luhur), lalu upload bukti.</p>
+    <form method="POST" action="{{ url_for('pendaftar.daftar_ulang') }}"
+          enctype="multipart/form-data" data-loading>
+      {{ form.hidden_tag() }}
+      <div class="mb-2">
+        {{ form.file.label(class="form-label") }}
+        {{ form.file(class="form-control", accept=".jpg,.jpeg,.png,.pdf") }}
+        {% for e in form.file.errors %}<div class="error-text">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="text-center mb-2"><img id="previewImg" style="display:none;" alt="preview"></div>
+      <div class="d-grid">
+        <button type="submit" class="btn btn-gold"
+                data-confirm="Konfirmasi daftar ulang dan kirim bukti pembayaran UKT?">
+          <i class="bi bi-check2-circle"></i> Konfirmasi Daftar Ulang
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

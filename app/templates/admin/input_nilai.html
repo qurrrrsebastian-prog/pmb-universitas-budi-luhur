@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Input Nilai - PMB UBL{% endblock %}
+{% block sidebar %}{% set active='nilai' %}{% include "partials/sidebar_admin.html" %}{% endblock %}
+{% block main_class %}col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-pencil-square"></i> Input Nilai Seleksi</h3>
+<p class="text-muted small">Total Nilai = (Tes × 0.6) + (Wawancara × 0.4). Passing grade: 60.</p>
+
+{% for p in pendaftar %}
+<div class="card mb-2">
+  <div class="card-body">
+    <form method="POST" action="{{ url_for('admin.simpan_nilai', pid=p.id) }}" class="row g-2 align-items-end">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-md-4">
+        <strong>{{ p.nama_lengkap }}</strong><br>
+        <small class="text-muted">{{ p.no_pendaftaran }} &mdash; {{ p.prodi_1.nama if p.prodi_1 else '-' }}</small>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-0">Nilai Tes</label>
+        <input type="number" step="0.01" min="0" max="100" name="nilai_tes" value="{{ p.nilai_tes or '' }}" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small mb-0">Nilai Wawancara</label>
+        <input type="number" step="0.01" min="0" max="100" name="nilai_wawancara" value="{{ p.nilai_wawancara or '' }}" class="form-control form-control-sm" required>
+      </div>
+      <div class="col-md-2 text-end">
+        <small class="text-muted">Total: <strong>{{ p.nilai_total or '-' }}</strong></small>
+        <button class="btn btn-sm btn-navy w-100 mt-1"><i class="bi bi-save"></i> Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% else %}
+<div class="card"><div class="card-body text-center text-muted py-4">Tidak ada pendaftar menunggu input nilai.</div></div>
+{% endfor %}
+
+<div class="alert alert-info mt-3 small">
+  Setelah semua nilai diinput, lakukan proses seleksi otomatis di menu
+  <a href="{{ url_for('admin.pengumuman_kelulusan') }}">Pengumuman Kelulusan</a>.
+</div>
+{% endblock %}

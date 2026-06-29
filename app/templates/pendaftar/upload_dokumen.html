@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}Upload Dokumen - PMB UBL{% endblock %}
+{% block main_class %}col-12 col-lg-10 mx-auto px-3 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-file-earmark-arrow-up"></i> Upload Dokumen</h3>
+
+<div class="row">
+  <div class="col-md-5">
+    <div class="card mb-3">
+      <div class="card-header ubl-card-header">Form Upload</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('pendaftar.upload_dokumen') }}"
+              enctype="multipart/form-data" data-loading>
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.jenis.label(class="form-label") }}
+            {{ form.jenis(class="form-select") }}
+          </div>
+          <div class="mb-3">
+            {{ form.file.label(class="form-label") }}
+            {{ form.file(class="form-control", accept=".jpg,.jpeg,.png,.pdf") }}
+            <small class="text-muted">Format: JPG/PNG/PDF, maks. 2 MB.</small>
+            {% for e in form.file.errors %}<div class="error-text">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="text-center mb-2">
+            <img id="previewImg" style="display:none;" alt="preview">
+          </div>
+          <div class="d-grid">{{ form.submit(class="btn btn-navy") }}</div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card mb-3">
+      <div class="card-header ubl-card-header d-flex justify-content-between">
+        <span>Dokumen Terupload</span>
+        <span class="badge bg-gold text-dark">{{ p.dokumen|length }} file</span>
+      </div>
+      <div class="card-body">
+        <p class="small text-muted">Wajib (5): KTP, KK, Ijazah, Transkrip, Pas Foto.</p>
+        <ul class="list-group">
+          {% for jenis in ['KTP','KK','Ijazah','Transkrip','Pas Foto','Sertifikat'] %}
+          {% set d = dokumen.get(jenis) %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <span>
+              {% if d %}<i class="bi bi-check-circle-fill text-success"></i>{% else %}<i class="bi bi-circle text-muted"></i>{% endif %}
+              {{ jenis }}
+              {% if jenis == 'Sertifikat' %}<span class="badge bg-secondary">opsional</span>{% endif %}
+            </span>
+            {% if d %}
+              <span>
+                <span class="badge {{ 'bg-success' if d.status=='Terverifikasi' else ('bg-danger' if d.status=='Ditolak' else 'bg-warning text-dark') }}">{{ d.status }}</span>
+                <a href="{{ url_for('static', filename='uploads/dokumen/' + d.filename) }}" target="_blank" class="btn btn-sm btn-outline-navy ms-1"><i class="bi bi-eye"></i></a>
+              </span>
+            {% else %}
+              <span class="badge bg-light text-muted">belum</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+
+        <div class="d-grid mt-3">
+          {% if p.dokumen_wajib_lengkap() %}
+          <a href="{{ url_for('pendaftar.dokumen_lanjut') }}" class="btn btn-gold">
+            <i class="bi bi-arrow-right-circle"></i> Lanjut ke Pembayaran
+          </a>
+          {% else %}
+          <button class="btn btn-secondary" disabled>Lengkapi 5 dokumen wajib dulu</button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

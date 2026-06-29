@@ -1,0 +1,19 @@
+<div class="col-md-3 col-lg-2 d-md-block ubl-sidebar collapse" id="adminSidebar">
+  <div class="position-sticky pt-3">
+    <p class="text-uppercase text-gold small fw-bold px-3 mb-1">Menu Admin</p>
+    <ul class="nav flex-column">
+      <li class="nav-item"><a class="nav-link {% if active=='dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i> Dashboard</a></li>
+      <li class="nav-item"><a class="nav-link {% if active=='pendaftar' %}active{% endif %}" href="{{ url_for('admin.data_pendaftar') }}"><i class="bi bi-people"></i> Data Pendaftar</a></li>
+      <li class="nav-item"><a class="nav-link {% if active=='verif_dok' %}active{% endif %}" href="{{ url_for('admin.verifikasi_dokumen') }}"><i class="bi bi-file-earmark-check"></i> Verifikasi Dokumen</a></li>
+      <li class="nav-item"><a class="nav-link {% if active=='verif_bayar' %}active{% endif %}" href="{{ url_for('admin.verifikasi_pembayaran') }}"><i class="bi bi-cash-coin"></i> Verifikasi Pembayaran</a></li>
+      <li class="nav-item"><a class="nav-link {% if active=='nilai' %}active{% endif %}" href="{{ url_for('admin.input_nilai') }}"><i class="bi bi-pencil-square"></i> Input Nilai</a></li>
+      <li class="nav-item"><a class="nav-link {% if active=='pengumuman' %}active{% endif %}" href="{{ url_for('admin.pengumuman_kelulusan') }}"><i class="bi bi-megaphone"></i> Pengumuman Kelulusan</a></li>
+      {% if session.get('role') == 'super_admin' %}
+      <li class="nav-item"><a class="nav-link {% if active=='nim' %}active{% endif %}" href="{{ url_for('admin.generate_nim_view') }}"><i class="bi bi-upc-scan"></i> Generate NIM</a></li>
+      {% endif %}
+      <li class="nav-item"><a class="nav-link {% if active=='laporan' %}active{% endif %}" href="{{ url_for('admin.laporan') }}"><i class="bi bi-bar-chart"></i> Laporan</a></li>
+    </ul>
+    <hr class="text-secondary">
+    <p class="px-3 small text-light">Role: <span class="badge bg-gold text-dark">{{ session.get('role') }}</span></p>
+  </div>
+</div>

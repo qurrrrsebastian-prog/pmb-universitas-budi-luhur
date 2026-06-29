@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Status Pendaftaran - PMB UBL{% endblock %}
+{% block main_class %}col-12 col-lg-9 mx-auto px-3 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-clock-history"></i> Status Pendaftaran</h3>
+
+<div class="card mb-3">
+  <div class="card-body">
+    <p>Status saat ini: <span class="badge bg-gold text-dark fs-6">{{ p.status_label() }}</span></p>
+    <div class="progress mb-2" style="height: 12px;">
+      <div class="progress-bar bg-navy" style="width: {{ p.progress_persen() }}%"></div>
+    </div>
+    <small class="text-muted">{{ p.progress_persen() }}% selesai</small>
+  </div>
+</div>
+
+{% if p.status == 'PENGUMUMAN_GAGAL' %}
+<div class="alert alert-danger"><i class="bi bi-x-circle"></i> Mohon maaf, Anda dinyatakan tidak lulus seleksi. {{ p.alasan_gagal }}</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-header ubl-card-header">Timeline Tahapan</div>
+  <div class="card-body">
+    <ul class="timeline">
+      {% set cur = p.status_index() %}
+      {% for s in flow %}
+        {% set idx = loop.index0 %}
+        <li class="{{ 'done' if idx < cur else ('current' if idx == cur else '') }}">
+          <span class="tl-dot"></span>
+          <strong class="{{ 'text-navy' if idx <= cur else 'text-muted' }}">{{ labels.get(s, s) }}</strong>
+          {% if idx < cur %}<i class="bi bi-check-circle-fill text-success"></i>
+          {% elif idx == cur %}<span class="badge bg-navy">Sedang berlangsung</span>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endblock %}

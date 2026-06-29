@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Generate NIM - PMB UBL{% endblock %}
+{% block sidebar %}{% set active='nim' %}{% include "partials/sidebar_admin.html" %}{% endblock %}
+{% block main_class %}col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-upc-scan"></i> Generate NIM</h3>
+<div class="alert alert-info small">
+  Format NIM: <code>[Thn][KodeProdi][TglLahir][BlnLahir][NoUrut]</code>.
+  Contoh: 2025, SI(01), 15 Juli 2005, urut ke-3 &rarr; <strong>252501150703</strong>.
+</div>
+
+<div class="card mb-3"><div class="card-header ubl-card-header d-flex justify-content-between">
+  <span>Kandidat (sudah Konfirmasi UKT)</span>
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="mode" value="batch">
+    <button class="btn btn-sm btn-gold" data-confirm="Generate NIM untuk semua kandidat sekaligus?">
+      <i class="bi bi-lightning"></i> Generate Batch
+    </button>
+  </form>
+</div>
+<div class="card-body table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>Nama</th><th>Prodi Diterima</th><th>Lahir</th><th>Status</th><th>Aksi</th></tr></thead>
+    <tbody>
+      {% for p in kandidat %}
+      <tr>
+        <td>{{ p.nama_lengkap }}</td>
+        <td><small>{{ p.prodi_diterima.nama if p.prodi_diterima else '-' }}</small></td>
+        <td>{{ p.tanggal_lahir.strftime('%d-%m-%Y') if p.tanggal_lahir else '-' }}</td>
+        <td><span class="badge bg-secondary">{{ p.status_label() }}</span></td>
+        <td>
+          <form method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="mode" value="single">
+            <input type="hidden" name="pid" value="{{ p.id }}">
+            <button class="btn btn-sm btn-navy" data-confirm="Generate NIM untuk {{ p.nama_lengkap }}?"><i class="bi bi-upc"></i> Generate</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="5" class="text-center text-muted py-3">Tidak ada kandidat.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+
+<div class="card"><div class="card-header ubl-card-header">Sudah Punya NIM ({{ sudah|length }})</div>
+<div class="card-body table-responsive">
+  <table class="table table-sm align-middle">
+    <thead class="table-light"><tr><th>NIM</th><th>Nama</th><th>Prodi</th><th>Angkatan</th></tr></thead>
+    <tbody>
+      {% for p in sudah %}
+      <tr><td><strong>{{ p.nim }}</strong></td><td>{{ p.nama_lengkap }}</td><td><small>{{ p.prodi_diterima.nama if p.prodi_diterima else '-' }}</small></td><td>{{ p.tahun_masuk }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-center text-muted py-3">Belum ada.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endblock %}

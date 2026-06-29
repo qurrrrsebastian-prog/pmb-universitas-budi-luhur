@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Biodata - PMB UBL{% endblock %}
+{% block main_class %}col-12 col-lg-10 mx-auto px-3 py-4{% endblock %}
+{% block content %}
+
+{# Macro render field: label, input/select, error, kondisi readonly bila terkunci #}
+{% macro field(f, lock=false, help="", col=6) %}
+<div class="col-md-{{ col }}">
+  {{ f.label(class="form-label") }}
+  {% if f.type == 'SelectField' %}
+    {{ f(class="form-select" + (" is-invalid" if f.errors else ""), disabled=lock) }}
+  {% else %}
+    {{ f(class="form-control" + (" is-invalid" if f.errors else ""), readonly=lock) }}
+  {% endif %}
+  {% if help %}<small class="text-muted">{{ help }}</small>{% endif %}
+  {% for e in f.errors %}<div class="error-text">{{ e }}</div>{% endfor %}
+</div>
+{% endmacro %}
+
+{% set lock = p.biodata_final %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-person-vcard"></i> Formulir Biodata</h3>
+{% if lock %}<div class="alert alert-info"><i class="bi bi-lock"></i> Biodata sudah dikunci (submit final).</div>{% endif %}
+
+<form method="POST" action="{{ url_for('pendaftar.biodata') }}" class="needs-validation" novalidate>
+  {{ form.hidden_tag() }}
+
+  <div class="card mb-3">
+    <div class="card-header ubl-card-header">Data Diri</div>
+    <div class="card-body row g-3">
+      {{ field(form.nama_lengkap, lock) }}
+      {{ field(form.nik, lock, "16 digit") }}
+      {{ field(form.tempat_lahir, lock) }}
+      {{ field(form.tanggal_lahir, lock) }}
+      {{ field(form.jenis_kelamin, lock) }}
+      {{ field(form.agama, lock) }}
+      {{ field(form.no_hp, lock) }}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header ubl-card-header">Alamat</div>
+    <div class="card-body row g-3">
+      {{ field(form.alamat, lock, col=12) }}
+      {{ field(form.rt, lock, col=2) }}
+      {{ field(form.rw, lock, col=2) }}
+      {{ field(form.kelurahan, lock, col=4) }}
+      {{ field(form.kecamatan, lock, col=4) }}
+      {{ field(form.kabupaten, lock) }}
+      {{ field(form.provinsi, lock) }}
+      {{ field(form.kode_pos, lock) }}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header ubl-card-header">Data Orang Tua</div>
+    <div class="card-body row g-3">
+      {{ field(form.nama_ayah, lock) }}
+      {{ field(form.nama_ibu, lock) }}
+      {{ field(form.pekerjaan_ortu, lock) }}
+      {{ field(form.penghasilan_ortu, lock) }}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header ubl-card-header">Asal Sekolah</div>
+    <div class="card-body row g-3">
+      {{ field(form.asal_sekolah, lock) }}
+      {{ field(form.tahun_lulus, lock) }}
+      {{ field(form.jurusan_sekolah, lock) }}
+      {{ field(form.nilai_rapor, lock) }}
+    </div>
+  </div>
+
+  <div class="card mb-3">
+    <div class="card-header ubl-card-header">Pilihan Program Studi</div>
+    <div class="card-body row g-3">
+      {{ field(form.prodi_1, lock) }}
+      {{ field(form.prodi_2, lock) }}
+      {{ field(form.jalur_masuk, lock) }}
+    </div>
+  </div>
+
+  {% if not lock %}
+  <div class="d-flex gap-2 justify-content-end mb-5">
+    {{ form.simpan_draft(class="btn btn-outline-navy") }}
+    {{ form.submit_final(class="btn btn-navy", **{"data-confirm": "Setelah submit final, biodata tidak dapat diubah. Lanjutkan?"}) }}
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Verifikasi Dokumen - PMB UBL{% endblock %}
+{% block sidebar %}{% set active='verif_dok' %}{% include "partials/sidebar_admin.html" %}{% endblock %}
+{% block main_class %}col-md-9 col-lg-10 ms-sm-auto px-md-4 py-4{% endblock %}
+{% block content %}
+
+{% if detail %}
+{# ---------- MODE DETAIL ---------- #}
+{% set p = detail %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-file-earmark-check"></i> Verifikasi: {{ p.nama_lengkap }}</h3>
+<a href="{{ url_for('admin.verifikasi_dokumen') }}" class="btn btn-sm btn-outline-navy mb-3">&larr; Kembali</a>
+
+<div class="row">
+  <div class="col-lg-7">
+    <form method="POST">
+      <input type="hidden" name="aksi" value="verif_dokumen">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+      <div class="card mb-3">
+        <div class="card-header ubl-card-header">Dokumen Pendaftar</div>
+        <div class="card-body">
+          {% for d in p.dokumen %}
+          <div class="border rounded p-2 mb-2">
+            <div class="d-flex justify-content-between">
+              <strong>{{ d.jenis }}</strong>
+              <a href="{{ url_for('static', filename='uploads/dokumen/' + d.filename) }}" target="_blank" class="btn btn-sm btn-outline-navy"><i class="bi bi-eye"></i> Lihat</a>
+            </div>
+            <div class="row g-2 mt-1">
+              <div class="col-5">
+                <select name="dok_{{ d.id }}" class="form-select form-select-sm">
+                  <option {{ 'selected' if d.status=='Menunggu Verifikasi' }}>Menunggu Verifikasi</option>
+                  <option {{ 'selected' if d.status=='Terverifikasi' }}>Terverifikasi</option>
+                  <option {{ 'selected' if d.status=='Ditolak' }}>Ditolak</option>
+                </select>
+              </div>
+              <div class="col-7"><input name="cat_{{ d.id }}" value="{{ d.catatan or '' }}" class="form-control form-control-sm" placeholder="Catatan (opsional)"></div>
+            </div>
+          </div>
+          {% else %}<p class="text-muted">Belum ada dokumen.</p>{% endfor %}
+          <button class="btn btn-navy btn-sm"><i class="bi bi-save"></i> Simpan Status Dokumen</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header ubl-card-header">Keputusan Administrasi</div>
+      <div class="card-body">
+        <p class="small">Status saat ini: <span class="badge bg-secondary">{{ p.status_label() }}</span></p>
+        <form method="POST" class="mb-2">
+          <input type="hidden" name="aksi" value="approve">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+          <button class="btn btn-success w-100" data-confirm="Loloskan pendaftar ke tahap seleksi?"><i class="bi bi-check-circle"></i> Approve ke Seleksi</button>
+        </form>
+        <form method="POST">
+          <input type="hidden" name="aksi" value="reject">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+          <textarea name="catatan_tolak" class="form-control mb-2" placeholder="Catatan penolakan (wajib)" required></textarea>
+          <button class="btn btn-danger w-100"><i class="bi bi-x-circle"></i> Tolak & Minta Perbaikan</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% else %}
+{# ---------- MODE LIST ---------- #}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-file-earmark-check"></i> Verifikasi Dokumen</h3>
+<div class="card"><div class="card-body table-responsive">
+  <table class="table table-hover align-middle">
+    <thead class="table-light"><tr><th>No. Daftar</th><th>Nama</th><th>Status</th><th>Dokumen</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pendaftar %}
+      <tr>
+        <td><small>{{ p.no_pendaftaran }}</small></td>
+        <td>{{ p.nama_lengkap }}</td>
+        <td><span class="badge bg-secondary">{{ p.status_label() }}</span></td>
+        <td>{{ p.dokumen|length }} file</td>
+        <td><a href="{{ url_for('admin.detail_verifikasi', pid=p.id) }}" class="btn btn-sm btn-navy">Verifikasi</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="text-center text-muted py-4">Tidak ada pendaftar menunggu verifikasi.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div></div>
+{% endif %}
+{% endblock %}

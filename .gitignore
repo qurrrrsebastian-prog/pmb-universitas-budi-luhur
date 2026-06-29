@@ -1,0 +1,38 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# ===== Virtual Environment (WAJIB diabaikan, 87 MB, dibuat ulang via requirements.txt) =====
+venv/
+env/
+.venv/
+ENV/
+
+# ===== Environment variables / secret =====
+.env
+.env.*
+*.local
+
+# ===== Database SQLite (dibuat ulang via seed.py) =====
+*.db
+*.sqlite
+*.sqlite3
+
+# ===== File upload dinamis (tidak perlu masuk repo) =====
+app/static/uploads/dokumen/*
+app/static/uploads/bukti/*
+# Tetap simpan placeholder agar akun demo (KTM Budi) berfungsi setelah clone
+!app/static/uploads/dokumen/placeholder.png
+
+# ===== Arsip / build =====
+*.zip
+*.rar
+
+# ===== Editor / OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

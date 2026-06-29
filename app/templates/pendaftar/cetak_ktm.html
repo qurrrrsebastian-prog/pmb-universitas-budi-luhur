@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}KTM - PMB UBL{% endblock %}
+{% block main_class %}col-12 col-lg-8 mx-auto px-3 py-4{% endblock %}
+{% block content %}
+<h3 class="text-navy fw-bold mb-3"><i class="bi bi-person-badge"></i> Kartu Tanda Mahasiswa</h3>
+
+<div class="ktm-card mb-4">
+  <div class="ktm-top">
+    <img src="{{ url_for('static', filename='logo-budi-luhur.png') }}" alt="logo">
+    <div>
+      <div class="fw-bold" style="font-size:.9rem;">UNIVERSITAS BUDI LUHUR</div>
+      <div style="font-size:.65rem;">KARTU TANDA MAHASISWA</div>
+    </div>
+  </div>
+  <div class="ktm-body">
+    {% set foto = p.get_foto() %}
+    {% if foto and not foto.endswith('.pdf') %}
+      <img class="ktm-foto" src="{{ url_for('static', filename='uploads/dokumen/' + foto) }}" alt="foto">
+    {% else %}
+      <div class="ktm-foto d-flex align-items-center justify-content-center text-muted"><i class="bi bi-person fs-1"></i></div>
+    {% endif %}
+    <div class="ktm-info">
+      <div><b>NIM</b>: {{ p.nim }}</div>
+      <div><b>Nama</b>: {{ p.nama_lengkap }}</div>
+      <div><b>Prodi</b>: {{ p.prodi_diterima.nama }}</div>
+      <div><b>Fakultas</b>: {{ p.prodi_diterima.fakultas }}</div>
+      <div><b>Angkatan</b>: {{ p.tahun_masuk }}</div>
+      <div><b>Masa Studi</b>: {{ p.tahun_masuk }}-{{ p.tahun_keluar }}</div>
+    </div>
+  </div>
+  <img class="ktm-qr"
+       src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data={{ p.nim }}"
+       alt="QR">
+</div>
+
+<div class="text-center">
+  <a href="{{ url_for('pendaftar.ktm_pdf') }}" target="_blank" class="btn btn-navy">
+    <i class="bi bi-file-earmark-pdf"></i> Download KTM (PDF)
+  </a>
+</div>
+{% endblock %}
