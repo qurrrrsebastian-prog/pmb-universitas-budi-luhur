@@ -18,7 +18,7 @@ Proyek UAS Pemrograman Web Python.
 ## Cara Menjalankan (Windows PowerShell)
 
 ```powershell
-cd "C:\Users\Avatar Putra\Downloads\Pendaftaran UBL"
+cd pmb-universitas-budi-luhur
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
